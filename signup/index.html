@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account - Register</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body class="auth-pending">
+
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h1>Create Account</h1>
+        <p>Get started by setting up your credentials</p>
+      </header>
+
+      <div id="error-message" class="alert alert-error" role="alert"></div>
+      <div id="success-message" class="alert alert-success" role="alert"></div>
+
+      <form id="signup-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            placeholder="name@example.com" 
+            required 
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password (6+ characters)</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            placeholder="••••••••" 
+            required 
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">Confirm Password</label>
+          <input 
+            type="password" 
+            id="confirm-password" 
+            name="confirm-password" 
+            placeholder="••••••••" 
+            required 
+            autocomplete="new-password"
+          />
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-text">Create Account</span>
+        </button>
+      </form>
+
+      <div class="auth-links">
+        <p>Already have an account? <a href="/login/">Log In</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { redirectIfAuthenticated, signUpUser } from '../auth.js';
+
+    redirectIfAuthenticated();
+
+    const form = document.getElementById('signup-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm-password');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorBox = document.getElementById('error-message');
+    const successBox = document.getElementById('success-message');
+    const btnText = submitBtn.querySelector('.btn-text');
+
+    function showError(msg) {
+      successBox.classList.remove('visible');
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+
+    function showSuccess(msg) {
+      errorBox.classList.remove('visible');
+      successBox.textContent = msg;
+      successBox.classList.add('visible');
+    }
+
+    function clearBanners() {
+      errorBox.classList.remove('visible');
+      successBox.classList.remove('visible');
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.classList.toggle('loading', isLoading);
+      btnText.textContent = isLoading ? 'Creating Account...' : 'Create Account';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearBanners();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
+      if (!email || !password || !confirmPassword) {
+        showError('All fields are required.');
+        return;
+      }
+
+      if (password.length < 6) {
+        showError('Password must be at least 6 characters long.');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showError('Passwords do not match.');
+        return;
+      }
+
+      try {
+        setLoading(true);
+        const data = await signUpUser(email, password);
+
+        // If email confirmation is disabled, session is granted immediately
+        if (data.session) {
+          window.location.replace('/dashboard/');
+          return;
+        }
+
+        // If email confirmation is enabled, display verification notification
+        showSuccess('Account created! Please check your email to confirm your account before logging in.');
+        form.reset();
+      } catch (err) {
+        showError(err.message || 'Registration failed.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

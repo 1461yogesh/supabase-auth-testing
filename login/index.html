@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In - Account</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body class="auth-pending">
+
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h1>Welcome Back</h1>
+        <p>Enter your credentials to access your account</p>
+      </header>
+
+      <div id="error-message" class="alert alert-error" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            placeholder="name@example.com" 
+            required 
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            placeholder="••••••••" 
+            required 
+            autocomplete="current-password"
+          />
+        </div>
+
+        <div class="auth-links-row">
+          <span></span>
+          <a href="/forgot-password/">Forgot Password?</a>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-text">Sign In</span>
+        </button>
+      </form>
+
+      <div class="auth-links">
+        <p>Don't have an account? <a href="/signup/">Sign Up</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { redirectIfAuthenticated, signInUser } from '../auth.js';
+
+    redirectIfAuthenticated();
+
+    const form = document.getElementById('login-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorBox = document.getElementById('error-message');
+    const btnText = submitBtn.querySelector('.btn-text');
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.remove('visible');
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.classList.toggle('loading', isLoading);
+      btnText.textContent = isLoading ? 'Signing In...' : 'Sign In';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showError('Please enter both email and password.');
+        return;
+      }
+
+      try {
+        setLoading(true);
+        await signInUser(email, password);
+        window.location.replace('/dashboard/');
+      } catch (err) {
+        showError(err.message || 'Invalid login credentials.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

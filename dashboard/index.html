@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Supabase App</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body class="auth-pending">
+
+  <nav class="navbar">
+    <div class="nav-brand">AppDashboard</div>
+    <button id="logout-btn" class="btn btn-outline" type="button">Log Out</button>
+  </nav>
+
+  <main class="dashboard-content">
+    <section class="welcome-card">
+      <h2>Welcome Back!</h2>
+      <p>Your session is active and validated by Supabase Auth.</p>
+    </section>
+
+    <div class="info-grid">
+      <article class="info-card">
+        <div class="label">Authenticated Email</div>
+        <div id="user-email" class="value">Loading...</div>
+      </article>
+
+      <article class="info-card">
+        <div class="label">User Unique ID (UUID)</div>
+        <div id="user-id" class="value">Loading...</div>
+      </article>
+
+      <article class="info-card">
+        <div class="label">Last Sign In</div>
+        <div id="user-last-sign-in" class="value">Loading...</div>
+      </article>
+
+      <article class="info-card">
+        <div class="label">Session Synchronized</div>
+        <div id="session-created-at" class="value">Loading...</div>
+      </article>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAuth, signOutUser } from '../auth.js';
+
+    // Route Guard: Ensures access requires an active authenticated session
+    requireAuth();
+
+    const logoutBtn = document.getElementById('logout-btn');
+    logoutBtn.addEventListener('click', async () => {
+      logoutBtn.disabled = true;
+      logoutBtn.textContent = 'Logging out...';
+      await signOutUser();
+    });
+  </script>
+</body>
+</html>

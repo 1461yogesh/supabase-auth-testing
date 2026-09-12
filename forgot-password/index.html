@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forgot Password - Reset Request</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body class="auth-pending">
+
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h1>Reset Password</h1>
+        <p>Enter your email to receive a secure password recovery link</p>
+      </header>
+
+      <div id="error-message" class="alert alert-error" role="alert"></div>
+      <div id="success-message" class="alert alert-success" role="alert"></div>
+
+      <form id="forgot-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            placeholder="name@example.com" 
+            required 
+            autocomplete="email"
+          />
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-text">Send Reset Link</span>
+        </button>
+      </form>
+
+      <div class="auth-links">
+        <a href="/login/">Back to Log In</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { redirectIfAuthenticated, sendPasswordReset } from '../auth.js';
+
+    redirectIfAuthenticated();
+
+    const form = document.getElementById('forgot-form');
+    const emailInput = document.getElementById('email');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorBox = document.getElementById('error-message');
+    const successBox = document.getElementById('success-message');
+    const btnText = submitBtn.querySelector('.btn-text');
+
+    function showError(msg) {
+      successBox.classList.remove('visible');
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+
+    function showSuccess(msg) {
+      errorBox.classList.remove('visible');
+      successBox.textContent = msg;
+      successBox.classList.add('visible');
+    }
+
+    function clearBanners() {
+      errorBox.classList.remove('visible');
+      successBox.classList.remove('visible');
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.classList.toggle('loading', isLoading);
+      btnText.textContent = isLoading ? 'Sending Link...' : 'Send Reset Link';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearBanners();
+
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        showError('Please provide your account email address.');
+        return;
+      }
+
+      try {
+        setLoading(true);
+        await sendPasswordReset(email);
+        showSuccess('If an account exists for that email, a password reset link has been dispatched.');
+        form.reset();
+      } catch (err) {
+        showError(err.message || 'Unable to process reset request.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
