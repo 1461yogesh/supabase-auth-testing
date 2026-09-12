@@ -15,7 +15,7 @@
         const { data: { session } } = await supabase.auth.getSession();
         window.location.replace(session ? '/dashboard/' : '/login/');
       } catch (err) {
-        window.location.replace('/Supabase-Auth-Testing/login/');
+        window.location.replace('/login/');
       }
     }
 
