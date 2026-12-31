@@ -1,109 +1,118 @@
-# 🔐 Supabase Auth Testing
+![Supabase Auth Testing project banner](assets/project-banner.svg)
 
-> A practical testbed for experimenting with Supabase Authentication and checking common user sign-in flows.
+<div align="center">
+  <h1>🔐 Supabase Auth Testing</h1>
+  <p><strong>A practical testbed for experimenting with Supabase Authentication and validating user sign-in flows.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-E34F26?style=for-the-badge" alt="HTML CSS JavaScript" />
+    <img src="https://img.shields.io/badge/Backend-Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+    <img src="https://img.shields.io/badge/Purpose-Learning%20%26%20Testing-3B82F6?style=for-the-badge" alt="Learning and Testing" />
+  </p>
+</div>
 
-![Supabase](https://img.shields.io/badge/Auth-Supabase-3ECF8E?logo=supabase&logoColor=white)
-![Purpose](https://img.shields.io/badge/Purpose-Learning%20%26%20Testing-blue)
+---
 
-## 📌 About
+## About the project
 
-**Supabase Auth Testing** (`supabase-auth-testing`) is a small project for exploring and validating authentication behavior with [Supabase](https://supabase.com/). It can be used while learning how authentication is configured, how sessions are handled, and how an application responds to successful and unsuccessful auth requests.
+**Supabase Auth Testing** (`supabase-auth-testing`) is a lightweight project for exploring and validating authentication behavior with [Supabase](https://supabase.com/). It is used to test how authentication is configured, how sessions persist across refreshes, and how an application handles successful and unsuccessful auth requests.
 
-This repository is intended for testing and learning. Available flows depend on the code and providers configured in your Supabase project.
+This repository is intended for testing and learning. Available flows depend on the code and providers configured in your connected Supabase project.
 
-## ✨ Testing Checklist
+## Testing checklist and modules
 
-Use the project to verify the flows implemented in your version:
+| Module | What it covers |
+|---|---|
+| Sign-up | Register new users with email and password |
+| Sign-in | Authenticate with valid credentials and handle invalid input errors |
+| Sign-out | Clear active sessions and restrict access afterward |
+| Session persistence | Maintain signed-in state after page refresh |
+| Password reset | Verify recovery links and reset flows when enabled |
+| Email confirmation | Test confirmation links when enabled in Supabase |
+| OAuth providers | Validate third-party provider login flows when configured |
+| Protected pages | Restrict access to signed-in users and redirect expired sessions |
 
-- [ ] User sign-up with email and password
-- [ ] User sign-in with valid credentials
-- [ ] Helpful handling of invalid credentials and form validation errors
-- [ ] Sign-out and session cleanup
-- [ ] Session persistence after page refresh
-- [ ] Password reset flow, if implemented and enabled
-- [ ] Email confirmation flow, if enabled in Supabase
-- [ ] OAuth provider login, if configured
-- [ ] Protected-page access for signed-in users only
-- [ ] Redirect behavior when a session is missing or expires
+## Technology stack
 
-## 🛠️ Technology
+| Technology | Role |
+|---|---|
+| HTML, CSS, JavaScript | Frontend forms, session checks, and protected views |
+| Supabase Auth | User identity, sessions, and OAuth providers |
+| Git and GitHub | Version control |
 
-- **Authentication and backend services:** Supabase Auth
-- **Frontend:** Use the framework and languages present in this repository
-- **Configuration:** Supabase project URL and public anon/publishable key
+## Architecture
 
-## 🚀 Getting Started
+```text
+Browser
+  │
+  ├── Auth forms & protected views
+  └── Supabase client
+        └── Supabase Auth (sessions, recovery, OAuth)
+```
 
-### 1. Create a Supabase project
+## Run locally
 
-1. Open [Supabase](https://supabase.com/) and create a project.
-2. In the Supabase dashboard, open your project's API settings.
-3. Copy the **Project URL** and the **publishable key** (or legacy `anon` key, if your project uses it).
-4. In Authentication settings, enable only the providers and flows you intend to test.
+### 1. Clone the repository
 
-### 2. Configure environment variables
+```bash
+git clone https://github.com/1461yogesh/supabase-auth-testing.git
+cd supabase-auth-testing
+```
 
-Add the credentials using the variable names expected by your application. For a Vite-based frontend, a common `.env.local` setup is:
+### 2. Configure Supabase credentials
+
+1. Create a project at [Supabase](https://supabase.com/).
+2. Open your project's API settings and copy the **Project URL** and **publishable/anon key**.
+3. Configure them using the variable names expected by the application. For a Vite-based setup, use `.env.local`:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY
 ```
 
-Do not commit real secrets or personal credentials. Add local environment files such as `.env.local` to `.gitignore`. Frontend public keys are designed for client use, but database access must still be secured with proper Row Level Security (RLS) policies where database tables are involved.
+Do not commit `.env.local` or real user credentials to Git.
 
-### 3. Install dependencies and run
+### 3. Start the application
 
-If the repository includes a `package.json`, use the scripts defined there. A typical setup may look like this:
+If the repository includes a `package.json`:
 
 ```bash
 npm install
 npm run dev
 ```
 
-If your project uses a different tool or a static HTML setup, follow its existing instructions instead. Open the local URL printed by the development server.
+For a static HTML setup, run a local HTTP server:
 
-### 4. Test the authentication flows
+```bash
+python -m http.server 5500
+```
 
-Try each supported flow with a test account. Check both success and failure states, confirm that sign-out removes access to protected views, and inspect browser console/network errors when something fails. Use test data rather than real users' credentials.
+## Security notes
 
-## 🔒 Security Notes
+- Never place the Supabase `service_role` key in frontend code or a public repository.
+- Use the public anon/publishable key in the client and enforce Row Level Security (RLS) on any exposed database tables.
+- Keep OAuth secrets and other privileged credentials server-side or inside the provider dashboard.
+- Avoid logging passwords, access tokens, or refresh tokens.
+- Use test accounts rather than production user credentials.
 
-- **Never put the Supabase `service_role` key in frontend code or a public repository.**
-- Use the public anon/publishable key in the client and rely on correct authorization policies for protected data.
-- Enable and test RLS on any database tables exposed to the client.
-- Keep OAuth secrets and other privileged credentials server-side or in the relevant provider settings.
-- Avoid logging passwords, access tokens, refresh tokens, or private user data.
-- Use HTTPS for deployed applications and configure allowed redirect URLs carefully.
-- Do not use production user credentials for experiments.
-
-## 🧰 Troubleshooting
+## Troubleshooting
 
 | Problem | Things to check |
-| --- | --- |
-| Invalid API key or project URL | Verify the URL and public key, and confirm the app reads the correct environment variable names. |
-| Email confirmation or reset link fails | Check Supabase Auth URL settings, redirect URLs, and email-provider configuration. |
-| OAuth redirect error | Confirm the provider settings and callback/redirect URLs match the configured values. |
-| User can access data they should not | Review RLS policies and test with separate accounts and unauthenticated sessions. |
-| Session does not persist | Inspect the client initialization and session-handling code, then check browser storage and console errors. |
+|---|---|
+| Invalid API key or project URL | Verify the URL, public key, and expected environment variable names |
+| Email confirmation or reset link fails | Check Supabase Auth URL settings, redirect URLs, and email-provider configuration |
+| OAuth redirect error | Confirm provider callback/redirect URLs match Supabase Auth settings |
+| User can access unauthorized data | Review RLS policies and test with separate accounts |
+| Session does not persist | Inspect client initialization, browser storage, and console errors |
 
-## 🗺️ Possible Improvements
+## Developer and license
 
-- Add automated tests for success and failure cases.
-- Add a clear test report for each auth flow.
-- Test multiple roles and protected routes.
-- Add accessible loading, success, and error states.
-- Document supported providers and required Supabase dashboard settings.
-
-## 👨‍💻 Author
-
-**Yogesh Kumar**  
-GitHub: [@1461yogesh](https://github.com/1461yogesh)
-
-## 📄 License
-
-Add a `LICENSE` file if you want to define permissions for reuse and redistribution.
+**Developer:** [Yogesh Kumar](https://github.com/1461yogesh)  
+**Repository:** [1461yogesh/supabase-auth-testing](https://github.com/1461yogesh/supabase-auth-testing)  
+**License:** Add a `LICENSE` file if you want to define permissions for reuse and redistribution.
 
 ---
 
-*Built as a learning and testing project for Supabase Authentication.*
+<div align="center">
+  <strong>Supabase Auth Testing — Verify Every Auth Flow.</strong>
+  <p><sub>Built as a learning and testing project for Supabase Authentication.</sub></p>
+</div>
